@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Penilaian LDP KKM</title>
+  <meta name="description" content="Sistem Penilaian Latihan Dalam Perkhidmatan - Kementerian Kesihatan Malaysia">
+  <meta name="theme-color" content="#003087">
+
+  <!-- Preconnect for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Inline critical CSS for login page before full stylesheet loads */
+    #app-shell { display: none; }
+    #login-page { display: flex; }
+  </style>
+</head>
+<body>
+
+<!-- ================================================================
+     TOAST CONTAINER
+     ================================================================ -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ================================================================
+     LOGIN PAGE
+     ================================================================ -->
+<div class="login-page" id="login-page">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo">🏥</div>
+      <h1>Sistem Penilaian LDP</h1>
+      <p>Kementerian Kesihatan Malaysia</p>
+    </div>
+
+    <div class="login-body">
+      <div id="login-error" class="alert alert-danger" style="display:none;"></div>
+      <div id="login-success" class="alert alert-success" style="display:none;"></div>
+
+      <!-- Log Masuk Form -->
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="nopekerja">No. Pekerja</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">👤</span>
+            <input
+              type="text"
+              class="form-control"
+              id="nopekerja"
+              name="nopekerja"
+              placeholder="Contoh: admin001"
+              autocomplete="username"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Kata Laluan</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔒</span>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+              placeholder="Masukkan kata laluan"
+              autocomplete="current-password"
+              required
+            >
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="btn-login">
+          Log Masuk →
+        </button>
+
+        <div class="text-center">
+          <span class="login-toggle-link" onclick="toggleLoginForm(false)">Daftar Akaun Baru</span>
+        </div>
+      </form>
+
+      <!-- Daftar Akaun Baru Form -->
+      <form id="register-form" onsubmit="handleRegister(event)" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="reg-nopekerja">No. Pekerja / Kad Pengenalan *</label>
+          <input type="text" class="form-control" id="reg-nopekerja" required placeholder="Contoh: pes002">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-nama">Nama Penuh *</label>
+          <input type="text" class="form-control" id="reg-nama" required placeholder="Nama penuh anda">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-emel">Emel</label>
+          <input type="email" class="form-control" id="reg-emel" placeholder="emel@kkm.gov.my">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-jabatan">Jabatan / Hospital / Klinik *</label>
+          <input type="text" class="form-control" id="reg-jabatan" required placeholder="Contoh: KK Selayang">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Kata Laluan *</label>
+          <input type="password" class="form-control" id="reg-password" required placeholder="Sekurang-kurangnya 6 aksara">
+        </div>
+
+        <button type="submit" class="btn-primary" id="btn-register" style="background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: #000; box-shadow: 0 4px 14px rgba(201,162,39,.35);">
+          Daftar Sekarang
+        </button>
+
+        <div class="text-center">
+          <span class="login-toggle-link" onclick="toggleLoginForm(true)">Kembali ke Log Masuk</span>
+        </div>
+      </form>
+
+      <div class="demo-creds" id="demo-creds-box">
+        <strong>🔑 Akaun Demo (selepas inisialisasi):</strong>
+        Admin: <code>admin001</code> / <code>Admin@123</code><br>
+        Fasilitator: <code>fas001</code> / <code>Fas@123</code><br>
+        Peserta: <code>pes001</code> / <code>Pes@123</code>
+      </div>
+    </div>
+
+    <div class="login-footer">
+      <p>Sistem Penilaian Latihan Dalam Perkhidmatan</p>
+      <p style="margin-top:4px;font-size:10px;">KKM © 2026 · Versi 1.0.0</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     APP SHELL (shown after login)
+     ================================================================ -->
+<div class="app-layout" id="app-shell">
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon">🏥</div>
+        <div class="logo-text">
+          <h1>Penilaian LDP</h1>
+          <span>KKM · Versi 1.0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-user" id="sidebar-user">
+      <!-- Injected by JS -->
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <!-- Injected by JS -->
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="logout()">
+        <span>🚪</span>
+        <span>Log Keluar</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- ── MAIN AREA ── -->
+  <div class="main-area">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()" aria-label="Toggle Menu">☰</button>
+      <div style="flex:1;">
+        <div class="topbar-title" id="topbar-title">Sistem Penilaian LDP KKM</div>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);">
+        🕐 <span id="topbar-time"></span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+      <!-- Rendered by JavaScript -->
+    </main>
+
+  </div><!-- /main-area -->
+
+</div><!-- /app-layout -->
+
+<!-- ================================================================
+     SCRIPTS (order matters!)
+     ================================================================ -->
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+  // Live clock in topbar
+  function updateClock() {
+    const el = document.getElementById('topbar-time');
+    if (el) el.textContent = new Date().toLocaleTimeString('ms-MY', { hour:'2-digit', minute:'2-digit' });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+</script>
+
+</body>
+</html>
